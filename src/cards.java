@@ -26,25 +26,26 @@ public class cards {
     @Override
     public String toString() {
         if (cardSuit.equals("Club")) {
-            return GREEN + cardSuit + " " + cardValue + ANSI_RESET;
+            return GREEN + cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
         }
         else if (cardSuit.equals("Spade")) {
-            return cardSuit + " " + cardValue;
+            return cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
         }
         else if (cardSuit.equals("Diamond")) {
-            return BLUE + cardSuit + " " + cardValue + ANSI_RESET;
+            return BLUE + cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
         }
         else if (cardSuit.equals("Heart")) {
-            return RED + cardSuit + " " + cardValue + ANSI_RESET;
+            return RED + cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
         }
         else if (cardSuit.equals("Star")) {
-            return YELLOW + cardSuit + " " + cardValue + ANSI_RESET;
+            return YELLOW + cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
         }
         else if (cardSuit.equals("Joker")) {
-            return cardSuit + " " + cardValue;
+            return cardSuit; // + " " + cardValue;
         }
         else {
             return "ERROR: " + cardSuit; 
         }
     }
 }
+ 
