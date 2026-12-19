@@ -35,7 +35,7 @@ public class driver {
             }
         }
         for (int i = 0; i < 6; i++) {
-            cards c1 = new cards("Joker", 0);
+            cards c1 = new cards("Joker", 1000);
             deck.add(c1);
         }
         Collections.shuffle(deck);
@@ -129,44 +129,78 @@ public class driver {
         int pVal;
         String pString;
         int index;
-        cards c1 = new cards("blank", -1);
-        cards c2 = new cards("blank", -1);
-
+        cards cardFront = new cards("blank", -1);
+        cards cardBack = new cards("blank", -1);
+        cards currentCard = new cards("blank", -1);
         /*
-        how do I do this gng xddddddddddddd
-        for the length of the hand:
-            check if the current card = the previous (first card wouldn't have this so prob error or sum. start at index 2)
-            if they match:
-                kind, queen, 2, 3, 4, 2
-                             ^        ^
-                set the index at 0
+        rank them by num and the find books or runs with that
 
-                2, king, queen, 3, 4, 2
-                                      ^                    
-                2, 2, king, queen, 3, 4
+        if it is less than the previous card and less than the card above it
+            move back 1
+        else if it is above the previous card and less that the card above
+            keep it where it is
+        else if it is greater than both
+            move it up 1
+        else if 
 
-                where do I put the index at then
-            else;
-                //
-            
         */
-        for (int i = 2; i <= playerHand.size(); i++) {
-            c1 = playerHand.get(i-1);
-            if (playerHand.get(i).getValue() == (c1.getValue())) {
-                c2 = playerHand.get(i);
-                // we want to remove the cards and then add them at the front
-                playerHand.remove(i);
-                playerHand.remove(c1);
-                playerHand.add(c1);
-                playerHand.add(c2);
-
+        // MAKE SETUP HERE
+        
+        cardFront = playerHand.get(1);
+        cardBack = playerHand.get(0);
+        if (cardFront.getValue() > cardBack.getValue()) {
+            dispHand.add(cardFront);
+            dispHand.add(cardBack);
+        }
+        else {
+            dispHand.add(cardBack);
+            dispHand.add(cardFront);
+        }
+        System.out.println("DISPHAND: " + dispHand);
+        
+        // its also different if the hand size is odd or even
+        for (int i = 2; i <= playerHand.size()-1; i++) {
+            currentCard = playerHand.get(i);
+            if (currentCard.getColor().equals("Joker")) {
+                dispHand.add(dispHand.size()-1, currentCard);
+            }
+            else {    
+                for (int z = 0; z < dispHand.size(); z+=2) {
+                    if (z == dispHand.size()-1) {
+                        cardFront = dispHand.get(z);
+                        if (currentCard.getValue() > cardFront.getValue()) {
+                            dispHand.add(dispHand.indexOf(cardFront)+1, currentCard);
+                        }
+                        else {
+                            dispHand.add(dispHand.indexOf(cardFront), currentCard);
+                        }
+                    }
+                    else {
+                        cardBack = dispHand.get(z);
+                        cardFront = dispHand.get(z+1); 
+                        
+                        if (currentCard.getValue() > cardBack.getValue() && currentCard.getValue() < cardFront.getValue()) {
+                            // add the card at the current index bc it's in the right spot
+                            dispHand.add(dispHand.indexOf(cardBack)+1, currentCard);
+                        }
+                        else if (currentCard.getValue() > cardBack.getValue() && currentCard.getValue() > cardFront.getValue()) {
+                            // add it infront of the frontCard
+                            dispHand.add(dispHand.indexOf(cardFront)+1, currentCard);
+                        }
+                        else if (currentCard.getValue() < cardBack.getValue()) {
+                            // add it behind the low card
+                            dispHand.add((dispHand.indexOf(cardBack)), currentCard);
+                        }
+                    }
+                }
             }
         }
-        System.out.println(dispHand);
+
+        System.out.println("Display hand: " + dispHand);
     }
 
-    // cimputer player here 
+    // cimputer player here
     public static void computerDriver() {
 
     }
-} 
+}
