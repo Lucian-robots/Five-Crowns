@@ -10,10 +10,15 @@ public class cards {
     
     public int cardValue;
     public String cardSuit;
+    private String cardString;
 
     public cards(String tempColor, int tempValue) {
         cardValue = tempValue;
         cardSuit = tempColor;
+    }
+    public cards() {
+        cardValue = -1;
+        cardSuit = null;
     }
     // getters
     public int getValue() {
@@ -23,28 +28,63 @@ public class cards {
         return cardSuit;
     }
 
+    private void makeNumString() {
+        if (cardValue == 11) {
+            cardString = "Jack";
+        }
+        else if (cardValue == 12) {
+            cardString = "Queen";
+        }
+        else if (cardValue == 13) {
+            cardString = "King";
+        }
+    }
+
     @Override
     public String toString() {
-        if (cardSuit.equals("Club")) {
-            return GREEN + cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
-        }
-        else if (cardSuit.equals("Spade")) {
-            return cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
-        }
-        else if (cardSuit.equals("Diamond")) {
-            return BLUE + cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
-        }
-        else if (cardSuit.equals("Heart")) {
-            return RED + cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
-        }
-        else if (cardSuit.equals("Star")) {
-            return YELLOW + cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
-        }
-        else if (cardSuit.equals("Joker")) {
-            return cardSuit; // + " " + cardValue;
+        makeNumString();
+        if (cardValue <= 10) {    
+            if (cardSuit.equals("Club")) {
+                return GREEN + cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
+            }
+            else if (cardSuit.equals("Spade")) {
+                return cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
+            }
+            else if (cardSuit.equals("Diamond")) {
+                return BLUE + cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
+            }
+            else if (cardSuit.equals("Heart")) {
+                return RED + cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
+            }
+            else if (cardSuit.equals("Star")) {
+                return YELLOW + cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
+            }
+            else if (cardSuit.equals("Joker")) {
+                return cardSuit; // + " " + cardValue;
+            }
+            else {
+                return "ERROR: " + cardSuit; 
+            }
         }
         else {
-            return "ERROR: " + cardSuit; 
+            if (cardSuit.equals("Club")) {
+                return GREEN + cardSuit + " " + ANSI_UNDERLINE + cardString + ANSI_RESET;
+            }
+            else if (cardSuit.equals("Spade")) {
+                return cardSuit + " " + ANSI_UNDERLINE + cardString + ANSI_RESET;
+            }
+            else if (cardSuit.equals("Diamond")) {
+                return BLUE + cardSuit + " " + ANSI_UNDERLINE + cardString + ANSI_RESET;
+            }
+            else if (cardSuit.equals("Heart")) {
+                return RED + cardSuit + " " + ANSI_UNDERLINE + cardString + ANSI_RESET;
+            }
+            else if (cardSuit.equals("Star")) {
+                return YELLOW + cardSuit + " " + ANSI_UNDERLINE + cardString + ANSI_RESET;
+            }
+            else {
+                return "ERROR: " + cardSuit; 
+            }
         }
     }
 }

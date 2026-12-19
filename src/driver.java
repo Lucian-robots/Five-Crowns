@@ -19,7 +19,7 @@ public class driver {
     public static int currentNum = 3;
 
     public static void makeDeck() {
-        for (int i = 2; i <= 12; i++) {
+        for (int i = 3; i <= 13; i++) { 
             for (int z = 0; z < 2; z++) {
                 // stars, hearts, spades, clubs, and diamonds
                 cards c1 = new cards("Heart", i);
@@ -73,7 +73,7 @@ public class driver {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         makeDeck();
-        // System.out.println(deck);
+        //System.out.println(deck);
         gameDriver();
         discard.add(deck.remove(0));
         int choice;
@@ -87,19 +87,22 @@ public class driver {
                 drawCard("Player");
             }
             else if (choice == 2) {
-
+                playerHand.add(discard.remove(discard.size()-1));
             }
-            else if (choice == 3) {
-
+            else if (choice == 3) { 
+                makeDispHand("Player");
             }
             else {
                 System.out.println("Invalid input"); 
             }
             if (choice <= 2) { 
                 System.out.println("You must discard a card: " + playerHand + " 1-" + playerHand.size());
+                int discard = scanner.nextInt();
+                discard-=1;
+                discardPile("Player", discard);
 
 
-                // this ALWAYS needs to run btw
+                // this ALWAYS needs to run btw 
                 currentNum++;
             }
             else {
@@ -108,4 +111,62 @@ public class driver {
         }
     }
     
+    // this is going to be so hard
+    /*
+    have to check for hands
+    3 (or more) of a kind
+    straight
+    that's basically it nvm
+    */
+    public static void checkHands(String player) {
+
+    }
+
+
+    // use this hand to make cards grouped together
+    public static ArrayList<cards> dispHand = new ArrayList<>();
+    public static void makeDispHand(String player) {
+        int pVal;
+        String pString;
+        int index;
+        cards c1 = new cards("blank", -1);
+        cards c2 = new cards("blank", -1);
+
+        /*
+        how do I do this gng xddddddddddddd
+        for the length of the hand:
+            check if the current card = the previous (first card wouldn't have this so prob error or sum. start at index 2)
+            if they match:
+                kind, queen, 2, 3, 4, 2
+                             ^        ^
+                set the index at 0
+
+                2, king, queen, 3, 4, 2
+                                      ^                    
+                2, 2, king, queen, 3, 4
+
+                where do I put the index at then
+            else;
+                //
+            
+        */
+        for (int i = 2; i <= playerHand.size(); i++) {
+            c1 = playerHand.get(i-1);
+            if (playerHand.get(i).getValue() == (c1.getValue())) {
+                c2 = playerHand.get(i);
+                // we want to remove the cards and then add them at the front
+                playerHand.remove(i);
+                playerHand.remove(c1);
+                playerHand.add(c1);
+                playerHand.add(c2);
+
+            }
+        }
+        System.out.println(dispHand);
+    }
+
+    // cimputer player here 
+    public static void computerDriver() {
+
+    }
 } 
