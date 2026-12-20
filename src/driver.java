@@ -110,14 +110,7 @@ public class driver {
             }
         }
     }
-    
-    // this is going to be so hard
-    /*
-    have to check for hands
-    3 (or more) of a kind
-    straight
-    that's basically it nvm
-    */
+
     public static void checkHands(String player) {
 
     }
@@ -126,7 +119,11 @@ public class driver {
     // use this hand to make cards grouped together
     public static ArrayList<cards> dispHand = new ArrayList<>();
     public static void makeDispHand(String player) {
-        int pVal;
+        dispHand.clear();
+        //for (int k = 0; k < 3; k++) {
+        //    drawCard("Player");
+        //
+        int pVal; 
         String pString;
         int index;
         cards cardFront = new cards("blank", -1);
@@ -134,7 +131,7 @@ public class driver {
         cards currentCard = new cards("blank", -1);
         /*
         rank them by num and the find books or runs with that
-
+        
         if it is less than the previous card and less than the card above it
             move back 1
         else if it is above the previous card and less that the card above
@@ -149,12 +146,12 @@ public class driver {
         cardFront = playerHand.get(1);
         cardBack = playerHand.get(0);
         if (cardFront.getValue() > cardBack.getValue()) {
-            dispHand.add(cardFront);
             dispHand.add(cardBack);
+            dispHand.add(cardFront);
         }
         else {
-            dispHand.add(cardBack);
             dispHand.add(cardFront);
+            dispHand.add(cardBack);
         }
         System.out.println("DISPHAND: " + dispHand);
         
@@ -164,11 +161,19 @@ public class driver {
             if (currentCard.getColor().equals("Joker")) {
                 dispHand.add(dispHand.size()-1, currentCard);
             }
+
             else {    
-                for (int z = 0; z < dispHand.size(); z+=2) {
+                for (int z = 0; z < dispHand.size()-1; z+=2) {
                     if (z == dispHand.size()-1) {
                         cardFront = dispHand.get(z);
-                        if (currentCard.getValue() > cardFront.getValue()) {
+                        
+                        if (currentCard.getValue() == cardFront.getValue()) { 
+                            dispHand.add(dispHand.indexOf(cardFront), currentCard);
+                        }
+                        else if (currentCard.getValue() == cardBack.getValue()) {
+                            dispHand.add(dispHand.indexOf(cardBack), currentCard);
+                        }
+                        else if (currentCard.getValue() > cardFront.getValue()) {
                             dispHand.add(dispHand.indexOf(cardFront)+1, currentCard);
                         }
                         else {
@@ -177,9 +182,15 @@ public class driver {
                     }
                     else {
                         cardBack = dispHand.get(z);
-                        cardFront = dispHand.get(z+1); 
+                        cardFront = dispHand.get(z+1);
                         
-                        if (currentCard.getValue() > cardBack.getValue() && currentCard.getValue() < cardFront.getValue()) {
+                        if (currentCard.getValue() == cardFront.getValue()) {
+                            dispHand.add(dispHand.indexOf(cardFront), currentCard);
+                        }
+                        else if (currentCard.getValue() == cardBack.getValue()) {
+                            dispHand.add(dispHand.indexOf(cardBack), currentCard);
+                        }
+                        else if (currentCard.getValue() > cardBack.getValue() && currentCard.getValue() < cardFront.getValue()) {
                             // add the card at the current index bc it's in the right spot
                             dispHand.add(dispHand.indexOf(cardBack)+1, currentCard);
                         }
@@ -191,6 +202,7 @@ public class driver {
                             // add it behind the low card
                             dispHand.add((dispHand.indexOf(cardBack)), currentCard);
                         }
+
                     }
                 }
             }
@@ -198,9 +210,35 @@ public class driver {
 
         System.out.println("Display hand: " + dispHand);
     }
+    
+    public static void checkHand() {
+        // check for 3 of a kind or more and check for straights
+        cards backCard = playerHand.get(0);
+        cards frontCard = playerHand.get(2);
+        int booksIndex;
+        int[] books;
+        for (int i = 1; i < playerHand.size(); i++) {
+            if ((backCard.getValue() == playerHand.get(i).getValue() /*&& frontCard.getValue() == playerHand.get(i).getValue()*/) || backCard.getColor().equals("Joker")) {
+                // check if they both equal the front card
+                // if they do then do sum with that
+
+            }
+            else if (backCard.getValue()+1 == playerHand.get(i).getValue()) {
+                // change this to check for a straight 
+            }
+            else {
+                // adjust the new front and back card
+                
+            }
+        }
+    }
 
     // cimputer player here
     public static void computerDriver() {
+        System.out.println("Computers turn");
 
+        if (comHand.size() > currentNum) {
+            discardPile("com", 1);
+        }
     }
 }

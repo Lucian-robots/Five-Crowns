@@ -59,9 +59,7 @@ public class cards {
             else if (cardSuit.equals("Star")) {
                 return YELLOW + cardSuit + " " + ANSI_UNDERLINE + cardValue + ANSI_RESET;
             }
-            else if (cardSuit.equals("Joker")) {
-                return cardSuit; // + " " + cardValue;
-            }
+            
             else {
                 return "ERROR: " + cardSuit; 
             }
@@ -82,9 +80,13 @@ public class cards {
             else if (cardSuit.equals("Star")) {
                 return YELLOW + cardSuit + " " + ANSI_UNDERLINE + cardString + ANSI_RESET;
             }
+            else if (cardSuit.equals("Joker")) {
+                return cardSuit; // + " " + cardValue;
+            }
             else {
                 return "ERROR: " + cardSuit; 
             }
+
         }
     }
 }
