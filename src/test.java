@@ -11,6 +11,15 @@ public class test {
         System.out.println(blank);
         blank.add(blank.indexOf("Greetings")+1, "Greetings +1");
         System.out.println(blank);
+
+
+        for (int i = 0; i < 100; i++) {
+            if (i == 2) {
+                i = 10000;
+            }
+            System.out.println("Hello");
+            
+        }
         
     }
 }

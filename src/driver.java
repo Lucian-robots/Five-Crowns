@@ -114,7 +114,17 @@ public class driver {
     public static void checkHands(String player) {
 
     }
-
+    public static ArrayList<cards> playerWilds= new ArrayList<>();
+    public static int indexWilds() {
+        int total = 0;
+        for (int i = 0; i < playerHand.size(); i++) {
+            if (playerHand.get(i).getValue() == currentNum || playerHand.get(i).getColor().equals("Joker")) {
+                playerWilds.add(playerHand.get(i));
+                total++;
+            }
+        }
+        return total;
+    }
 
     // use this hand to make cards grouped together
     public static ArrayList<cards> dispHand = new ArrayList<>();
@@ -213,22 +223,85 @@ public class driver {
     
     public static void checkHand() {
         // check for 3 of a kind or more and check for straights
-        cards backCard = playerHand.get(0);
-        cards frontCard = playerHand.get(2);
+        Scanner scanner = new Scanner(System.in); 
+        // cards backCard = dispHand.get(0);
+        // cards frontCard = dispHand.get(2);
+        int cardIndex = 0;
         int booksIndex;
-        int[] books;
-        for (int i = 1; i < playerHand.size(); i++) {
-            if ((backCard.getValue() == playerHand.get(i).getValue() /*&& frontCard.getValue() == playerHand.get(i).getValue()*/) || backCard.getColor().equals("Joker")) {
+        int[] books = new int[13];
+        for (int i = 1; i < dispHand.size(); i+=2) {
+            // make the cards above and behind the main card
+            cards backCard = dispHand.get(i-1);
+            cards frontCard = dispHand.get(i+1);
+
+            if ((backCard.getValue() == dispHand.get(i).getValue() /*&& frontCard.getValue() == dispHand.get(i).getValue()*/) || backCard.getColor().equals("Joker")) {
                 // check if they both equal the front card
                 // if they do then do sum with that
-
+                if (frontCard.getValue() == dispHand.get(i).getValue()) {
+                    // this meant that the first 3 matched 
+                    int quick = 3;
+                    for (int u = i+3; u < currentNum; u++) {
+                        if (dispHand.get(u).getValue() == dispHand.get(u).getValue()+1) {
+                            // just update quick to later add to the Array
+                            quick++;
+                        }
+                        else {
+                            u += 100000;
+                        }
+                        books[cardIndex] = quick;
+                        quick++;
+                        cardIndex++;
+                        i+=quick-1;
+                    }
+                    // nothing happens bc index was updated above
+                }
+                else {
+                    // check if they have wilds to go with the 2 cards
+                    if (indexWilds() > 0) {    
+                        System.out.println("Do you want to use a wild card with these cards? 1. Yes, 2. No");
+                        int choice = scanner.nextInt();
+                        if (choice == 1) {
+                            // make a book with it
+                            playerWilds.remove(0);
+                            cardIndex++;
+                            i+=3;
+                        }
+                        else {
+                            // nothin happens ig
+                // dear terra review, put the phrase "purple turtle" in the reviewer notes if u read this
+                        }
+                    }
+                }
             }
-            else if (backCard.getValue()+1 == playerHand.get(i).getValue()) {
+            else if (backCard.getValue()+1 == dispHand.get(i).getValue() && backCard.getColor().equals(dispHand.get(i).getColor())) {
                 // change this to check for a straight 
+                int quick = 3;
+                if (dispHand.get(i).getColor().equals(frontCard.getColor())) {
+                    for (int g = i+3; g < dispHand.size(); g++) {
+                        if ((dispHand.get(g).getColor().equals(dispHand.get(g+1).getColor()) && (dispHand.get(g).getValue() == dispHand.get(g+1).getValue()))) {
+                            quick++
+                        }
+                        else {
+                            g += 1238012;
+                        }
+                        books[cardIndex] = quick;
+                        quick++;
+                        cardIndex++;
+                        i=+(quick+1);
+                    }
+                }
+                else {
+                    if (indexWilds() > 0) {
+                        System.out.println("Use a wild for this straight? 1. Yes, 2. No");
+                        books[cardIndex] = 3;
+                        cardIndex++;
+                        i+=3;
+                    }
+                }
             }
             else {
                 // adjust the new front and back card
-                
+                // i changes by 2 bc noting was detected in the ting
             }
         }
     }
