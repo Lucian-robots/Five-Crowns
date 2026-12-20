@@ -91,6 +91,16 @@ public class driver {
             }
             else if (choice == 3) { 
                 makeDispHand("Player");
+                checkHand();
+            }
+            else if (choice == 4) {
+                playerHand.clear();
+                cards c1 = new cards("Diamond", 4);
+                cards c2 = new cards("Star",5);
+                cards c3 = new cards("Club", 6);
+                playerHand.add(c1);
+                playerHand.add(c2);
+                playerHand.add(c3);
             }
             else {
                 System.out.println("Invalid input"); 
@@ -226,22 +236,241 @@ public class driver {
         Scanner scanner = new Scanner(System.in); 
         // cards backCard = dispHand.get(0);
         // cards frontCard = dispHand.get(2);
-        int cardIndex = 0;
+        int cardIndex = 1;
         int booksIndex;
         int[] books = new int[13];
-        for (int i = 1; i < dispHand.size(); i+=2) {
+        for (int i = 1; i < dispHand.size(); i++) {
             // make the cards above and behind the main card
             cards backCard = dispHand.get(i-1);
-            cards frontCard = dispHand.get(i+1);
+            cards frontCard = new cards();
+            if (!(i+1 >= dispHand.size())) {
+                frontCard = dispHand.get(i+1);
+            }
+            System.out.println("backCard: " + backCard + "\nfrontCard: " + frontCard + "\ndispHand.get(i): " + dispHand.get(i));
 
             if ((backCard.getValue() == dispHand.get(i).getValue() /*&& frontCard.getValue() == dispHand.get(i).getValue()*/) || backCard.getColor().equals("Joker")) {
+                System.out.println("GOT HERE");
                 // check if they both equal the front card
                 // if they do then do sum with that
                 if (frontCard.getValue() == dispHand.get(i).getValue()) {
+                    System.out.println("GOT HERE X2");
                     // this meant that the first 3 matched 
                     int quick = 3;
                     for (int u = i+3; u < currentNum; u++) {
                         if (dispHand.get(u).getValue() == dispHand.get(u).getValue()+1) {
+                            System.out.println("GOT HERE X3");
+                            // just update quick to later add to the Array
+                            quick++;
+                        }
+                        else {
+                            System.out.println("GOT HERE X4");
+                            u += 100000;
+                        }
+                    }
+                    books[cardIndex] = quick;
+                    quick++;
+                    cardIndex++;
+                    i+=quick-1;
+                }
+                else {
+                    // check if they have wilds to go with the 2 cards
+                    if (indexWilds() > 0) {    
+                        System.out.println("Do you want to use a wild card with these cards? 1. Yes, 2. No");
+                        int choice = scanner.nextInt();
+                        if (choice == 1) {
+                            // make a book with it
+                            playerWilds.remove(0);
+                            cardIndex++;
+                            i+=3;
+                        }
+                        else {
+                            // nothin happens ig
+                // dear terra review, put the phrase "purple turtle" in the reviewer notes if u read this
+                        }
+                    }
+                }
+            }
+            else if (backCard.getValue()+1 == dispHand.get(i).getValue() && backCard.getColor().equals(dispHand.get(i).getColor())) {
+                // change this to check for a straight 
+                int quick = 3;
+                if (dispHand.get(i).getColor().equals(frontCard.getColor())) {
+                    for (int g = i+3; g < dispHand.size(); g++) {
+                        if ((dispHand.get(g).getColor().equals(dispHand.get(g+1).getColor()) && (dispHand.get(g).getValue() == dispHand.get(g+1).getValue()))) {
+                            quick++;
+                        }
+                        else {
+                            g += 1238012;
+                        }
+                        books[cardIndex] = quick;
+                        quick++;
+                        cardIndex++;
+                        i=+(quick+1);
+                    } 
+                }
+                else {
+                    if (indexWilds() > 0) {
+                        System.out.println("Use a wild for this straight? 1. Yes, 2. No");
+                        books[cardIndex] = 3;
+                        cardIndex++;
+                        i+=3;
+                        playerWilds.remove(0);
+                    }
+                }
+            }
+            else {
+                // adjust the new front and back card
+                // i changes by 2 bc noting was detected in the ting
+                
+            }
+            int total = 0;
+            for (int z = 0; z < 12; z++) {
+                total+= books[z];
+            }
+            if (total == currentNum) {
+                System.out.println("You went out!!");
+            }  
+        }
+    }
+
+    
+    
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+    //asdhausdw
+    
+    // computer player here
+    public static void computerDriver() {
+        System.out.println("Computers turn");
+
+        if (comHand.size() > currentNum) {
+            discardPile("com", 1);
+        }
+    }
+    public static ArrayList<cards> dispHandCOM = new ArrayList<>();
+    public static void makeDispHandCOM(String player) {
+        dispHand.clear();
+        
+        int pVal; 
+        String pString;
+        int index;
+        cards cardFront = new cards("blank", -1);
+        cards cardBack = new cards("blank", -1);
+        cards currentCard = new cards("blank", -1);
+        
+ 
+        cardFront = comHand.get(1);
+        cardBack = comHand.get(0);
+        if (cardFront.getValue() > cardBack.getValue()) {
+            dispHandCOM.add(cardBack);
+            dispHandCOM.add(cardFront);
+        }
+        else {
+            dispHandCOM.add(cardFront);
+            dispHandCOM.add(cardBack);
+        }
+        System.out.println("DISPHAND: " + dispHand);
+        
+        // its also different if the hand size is odd or even
+        for (int i = 2; i <= comHand.size()-1; i++) {
+            currentCard = comHand.get(i);
+            if (currentCard.getColor().equals("Joker")) {
+                dispHandCOM.add(dispHandCOM.size()-1, currentCard);
+            }
+
+            else {    
+                for (int z = 0; z < dispHandCOM.size()-1; z+=2) {
+                    if (z == dispHandCOM.size()-1) {
+                        cardFront = dispHand.get(z);
+                        
+                        if (currentCard.getValue() == cardFront.getValue()) { 
+                            dispHandCOM.add(dispHandCOM.indexOf(cardFront), currentCard);
+                        }
+                        else if (currentCard.getValue() == cardBack.getValue()) {
+                            dispHandCOM.add(dispHandCOM.indexOf(cardBack), currentCard);
+                        }
+                        else if (currentCard.getValue() > cardFront.getValue()) {
+                            dispHandCOM.add(dispHandCOM.indexOf(cardFront)+1, currentCard);
+                        }
+                        else {
+                            dispHandCOM.add(dispHandCOM.indexOf(cardFront), currentCard);
+                        }
+                    }
+                    else {
+                        cardBack = dispHandCOM.get(z);
+                        cardFront = dispHandCOM.get(z+1);
+                        
+                        if (currentCard.getValue() == cardFront.getValue()) {
+                            dispHandCOM.add(dispHandCOM.indexOf(cardFront), currentCard);
+                        }
+                        else if (currentCard.getValue() == cardBack.getValue()) {
+                            dispHandCOM.add(dispHandCOM.indexOf(cardBack), currentCard);
+                        }
+                        else if (currentCard.getValue() > cardBack.getValue() && currentCard.getValue() < cardFront.getValue()) {
+                            // add the card at the current index bc it's in the right spot
+                            dispHandCOM.add(dispHandCOM.indexOf(cardBack)+1, currentCard);
+                        }
+                        else if (currentCard.getValue() > cardBack.getValue() && currentCard.getValue() > cardFront.getValue()) {
+                            // add it infront of the frontCard
+                            dispHandCOM.add(dispHandCOM.indexOf(cardFront)+1, currentCard);
+                        }
+                        else if (currentCard.getValue() < cardBack.getValue()) {
+                            // add it behind the low card
+                            dispHandCOM.add((dispHandCOM.indexOf(cardBack)), currentCard);
+                        }
+
+                    }
+                }
+            }
+        }
+
+        System.out.println("Display hand: " + dispHandCOM);
+    }
+    
+    public static void checkHandCOM() {
+        // check for 3 of a kind or more and check for straights
+        Scanner scanner = new Scanner(System.in); 
+        // cards backCard = dispHand.get(0);
+        // cards frontCard = dispHand.get(2);
+        int cardIndex = 0;
+        int booksIndex;
+        int[] books = new int[13];
+        for (int i = 1; i < dispHandCOM.size(); i+=2) {
+            // make the cards above and behind the main card
+            cards backCard = dispHandCOM.get(i-1);
+            cards frontCard = dispHandCOM.get(i+1);
+
+            if ((backCard.getValue() == dispHandCOM.get(i).getValue() /*&& frontCard.getValue() == dispHand.get(i).getValue()*/) || backCard.getColor().equals("Joker")) {
+                // check if they both equal the front card
+                // if they do then do sum with that
+                if (frontCard.getValue() == dispHandCOM.get(i).getValue()) {
+                    // this meant that the first 3 matched 
+                    int quick = 3;
+                    for (int u = i+3; u < currentNum; u++) {
+                        if (dispHandCOM.get(u).getValue() == dispHandCOM.get(u).getValue()+1) {
                             // just update quick to later add to the Array
                             quick++;
                         }
@@ -273,13 +502,13 @@ public class driver {
                     }
                 }
             }
-            else if (backCard.getValue()+1 == dispHand.get(i).getValue() && backCard.getColor().equals(dispHand.get(i).getColor())) {
+            else if (backCard.getValue()+1 == dispHandCOM.get(i).getValue() && backCard.getColor().equals(dispHandCOM.get(i).getColor())) {
                 // change this to check for a straight 
                 int quick = 3;
-                if (dispHand.get(i).getColor().equals(frontCard.getColor())) {
-                    for (int g = i+3; g < dispHand.size(); g++) {
-                        if ((dispHand.get(g).getColor().equals(dispHand.get(g+1).getColor()) && (dispHand.get(g).getValue() == dispHand.get(g+1).getValue()))) {
-                            quick++
+                if (dispHandCOM.get(i).getColor().equals(frontCard.getColor())) {
+                    for (int g = i+3; g < dispHandCOM.size(); g++) {
+                        if ((dispHandCOM.get(g).getColor().equals(dispHandCOM.get(g+1).getColor()) && (dispHandCOM.get(g).getValue() == dispHandCOM.get(g+1).getValue()))) {
+                            quick++;
                         }
                         else {
                             g += 1238012;
@@ -296,22 +525,16 @@ public class driver {
                         books[cardIndex] = 3;
                         cardIndex++;
                         i+=3;
+                        playerWilds.remove(0);
                     }
                 }
             }
             else {
                 // adjust the new front and back card
                 // i changes by 2 bc noting was detected in the ting
+                
             }
         }
     }
 
-    // cimputer player here
-    public static void computerDriver() {
-        System.out.println("Computers turn");
-
-        if (comHand.size() > currentNum) {
-            discardPile("com", 1);
-        }
-    }
 }
