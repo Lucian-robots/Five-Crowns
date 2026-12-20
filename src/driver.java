@@ -17,7 +17,7 @@ public class driver {
     public static ArrayList<cards> discard = new ArrayList<>();
 
     public static int currentNum = 3;
-
+    public static int turnsLeft = 0;
     public static void makeDeck() {
         for (int i = 3; i <= 13; i++) { 
             for (int z = 0; z < 2; z++) {
@@ -69,7 +69,7 @@ public class driver {
         System.out.println("Welcome to five crowns!");
     }
 
-
+    
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         makeDeck();
@@ -77,8 +77,9 @@ public class driver {
         gameDriver();
         discard.add(deck.remove(0));
         int choice;
+        int whileStop = 0;
 
-        while (currentNum < 14) {
+        while (whileStop < 2) {
             System.out.println("Your hand is: " + playerHand);
             System.out.println(ANSI_UNDERLINE+"The top card of the discard pile is: " + discard.get(discard.size()-1) + ANSI_RESET);
             System.out.println("Pick up from deck or draw the top discard pile card? 1. Draw from pile, 2. Draw discard pile card, 3. Check hand");
@@ -96,13 +97,13 @@ public class driver {
             else if (choice == 4) {
                 playerHand.clear();
                 cards c1 = new cards("Diamond", 4);
-                cards c2 = new cards("Star",5);
-                cards c3 = new cards("Club", 6);
+                cards c2 = new cards("Diamond",5);
+                cards c3 = new cards("Diamond", 6);
                 playerHand.add(c1);
                 playerHand.add(c2);
                 playerHand.add(c3);
             }
-            else {
+            else { 
                 System.out.println("Invalid input"); 
             }
             if (choice <= 2) { 
@@ -114,9 +115,16 @@ public class driver {
 
                 // this ALWAYS needs to run btw 
                 currentNum++;
-            }
+            } 
             else {
                 //nothing happens bc they checked their hand 
+            }
+            if (total == currentNum) {
+                System.out.println("End of game!");
+                // make it so that the next player has 1 turn
+            }
+            else if (totalCOM == currentNum) {
+                // need to make it so the player has 1 turn left and update currentNum;
             }
         }
     }
@@ -149,18 +157,7 @@ public class driver {
         cards cardFront = new cards("blank", -1);
         cards cardBack = new cards("blank", -1);
         cards currentCard = new cards("blank", -1);
-        /*
-        rank them by num and the find books or runs with that
-        
-        if it is less than the previous card and less than the card above it
-            move back 1
-        else if it is above the previous card and less that the card above
-            keep it where it is
-        else if it is greater than both
-            move it up 1
-        else if 
 
-        */
         // MAKE SETUP HERE
         
         cardFront = playerHand.get(1);
@@ -216,7 +213,7 @@ public class driver {
                         }
                         else if (currentCard.getValue() > cardBack.getValue() && currentCard.getValue() > cardFront.getValue()) {
                             // add it infront of the frontCard
-                            dispHand.add(dispHand.indexOf(cardFront)+1, currentCard);
+                            dispHand.add(dispHand.indexOf(cardFront)+1, currentCard); 
                         }
                         else if (currentCard.getValue() < cardBack.getValue()) {
                             // add it behind the low card
@@ -231,11 +228,13 @@ public class driver {
         System.out.println("Display hand: " + dispHand);
     }
     
-    public static void checkHand() {
+
+    public static int total = 0;
+    public static void checkHand() { 
         // check for 3 of a kind or more and check for straights
         Scanner scanner = new Scanner(System.in); 
         // cards backCard = dispHand.get(0);
-        // cards frontCard = dispHand.get(2);
+        // cards frontCard = dispHand.get(2); 
         int cardIndex = 1;
         int booksIndex;
         int[] books = new int[13];
@@ -293,6 +292,7 @@ public class driver {
             else if (backCard.getValue()+1 == dispHand.get(i).getValue() && backCard.getColor().equals(dispHand.get(i).getColor())) {
                 // change this to check for a straight 
                 int quick = 3;
+                System.out.println("GOT HERE");
                 if (dispHand.get(i).getColor().equals(frontCard.getColor())) {
                     for (int g = i+3; g < dispHand.size(); g++) {
                         if ((dispHand.get(g).getColor().equals(dispHand.get(g+1).getColor()) && (dispHand.get(g).getValue() == dispHand.get(g+1).getValue()))) {
@@ -301,11 +301,11 @@ public class driver {
                         else {
                             g += 1238012;
                         }
-                        books[cardIndex] = quick;
-                        quick++;
-                        cardIndex++;
-                        i=+(quick+1);
-                    } 
+                    }
+                    books[cardIndex] = quick;
+                    quick++;
+                    cardIndex++;
+                    i=+(quick+1);
                 }
                 else {
                     if (indexWilds() > 0) {
@@ -318,11 +318,11 @@ public class driver {
                 }
             }
             else {
-                // adjust the new front and back card
-                // i changes by 2 bc noting was detected in the ting
+                //i changes by 1
                 
             }
-            int total = 0;
+            // update the total
+            total = 0;
             for (int z = 0; z < 12; z++) {
                 total+= books[z];
             }
@@ -332,40 +332,15 @@ public class driver {
         }
     }
 
-    
-    
-    
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
-    //asdhausdw
     
     // computer player here
     public static void computerDriver() {
         System.out.println("Computers turn");
-
+        checkHandCOM();
+        if (totalCOM < currentNum-2) {
+            drawCard("Computer");
+        }
         if (comHand.size() > currentNum) {
             discardPile("com", 1);
         }
@@ -450,6 +425,7 @@ public class driver {
         System.out.println("Display hand: " + dispHandCOM);
     }
     
+    public static int totalCOM;
     public static void checkHandCOM() {
         // check for 3 of a kind or more and check for straights
         Scanner scanner = new Scanner(System.in); 
@@ -533,6 +509,10 @@ public class driver {
                 // adjust the new front and back card
                 // i changes by 2 bc noting was detected in the ting
                 
+            }
+            total = 0;
+            for (int t = 0; t < 12; t++) {
+                total+=books[t];
             }
         }
     }
