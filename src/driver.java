@@ -66,7 +66,7 @@ public class driver {
 
     public static void gameDriver() {
         dealCards(currentNum);
-        System.out.println("Welcome to five crowns!");
+        //System.out.println("Welcome to five crowns!");
     }
 
     
@@ -78,11 +78,16 @@ public class driver {
         discard.add(deck.remove(0));
         int choice;
         int whileStop = 0;
-
+        int playerTotal = 0;
+        int comTotal = 0;
+        // print rules
+        System.out.println(ANSI_UNDERLINE+"RULES:\n1. You have to make 3 of a kind and straights to \"go out.\"You need to get cards of the same number, or straights which are a run of cards and they have to be the same color ");
+        System.out.println("2. You have to draw and discard cards (you can never have more than the current number round");
+        System.out.println("3. You have jokers and wilds. The round number determines wild cards. Ex. it is the 5th round so #5 cards are wild"+ANSI_RESET);
         while (whileStop < 2) {
             System.out.println("Your hand is: " + playerHand);
             System.out.println(ANSI_UNDERLINE+"The top card of the discard pile is: " + discard.get(discard.size()-1) + ANSI_RESET);
-            System.out.println("Pick up from deck or draw the top discard pile card? 1. Draw from pile, 2. Draw discard pile card, 3. Check hand");
+            System.out.println("Pick up from deck or draw the top discard pile card? 1. Draw from pile, 2. Draw discard pile card, 3. Check hand (you have to check your hand to go out)");
             choice = scanner.nextInt();
             if (choice == 1) {
                 drawCard("Player");
@@ -109,24 +114,46 @@ public class driver {
             if (choice <= 2) { 
                 System.out.println("You must discard a card: " + playerHand + " 1-" + playerHand.size());
                 int discard = scanner.nextInt();
-                discard-=1;
-                discardPile("Player", discard);
-
-
-                // this ALWAYS needs to run btw 
-                currentNum++;
+                discard-=1; 
+                discardPile("Player", discard); 
             } 
             else {
                 //nothing happens bc they checked their hand 
             }
-            if (total == currentNum) {
-                System.out.println("End of game!");
-                // make it so that the next player has 1 turn
+            if (total == currentNum || totalCOM == currentNum) {
+                if (total == currentNum) {
+                    System.out.println("Player went out");
+                    turnsLeft = 1;
+                    // make it so that the next player has 1 turn 
+                }
+                else if (totalCOM == currentNum) {
+                    // need to make it so the player has 1 turn left and update currentNum
+                    System.out.println("Computer has went out");
+                    turnsLeft = 1;
+                }
             }
-            else if (totalCOM == currentNum) {
-                // need to make it so the player has 1 turn left and update currentNum;
+            else if (turnsLeft == 1) {
+                if (currentNum == 12) {
+                    whileStop = 2;
+                }
+                else {
+                    currentNum++;
+                    turnsLeft = 0;
+                    deck.clear();
+                    discard.clear();
+                    makeDeck();
+                    discard.add(deck.remove(0));
+                    gameDriver();
+                }
             }
         }
+        if (playerTotal > comTotal) {
+            System.out.println("PLayer wins!");
+        }
+        else {
+            System.out.println("The computer won!"); // end game here
+        }
+        System.exit(0);
     }
 
     public static void checkHands(String player) {
@@ -148,12 +175,6 @@ public class driver {
     public static ArrayList<cards> dispHand = new ArrayList<>();
     public static void makeDispHand(String player) {
         dispHand.clear();
-        //for (int k = 0; k < 3; k++) {
-        //    drawCard("Player");
-        //
-        int pVal; 
-        String pString;
-        int index;
         cards cardFront = new cards("blank", -1);
         cards cardBack = new cards("blank", -1);
         cards currentCard = new cards("blank", -1);
@@ -253,10 +274,15 @@ public class driver {
                 // if they do then do sum with that
                 if (frontCard.getValue() == dispHand.get(i).getValue()) {
                     System.out.println("GOT HERE X2");
+                    notCount.add(backCard);
+                    notCount.add(frontCard);
+                    notCount.add(dispHand.get(i));
                     // this meant that the first 3 matched 
                     int quick = 3;
                     for (int u = i+3; u < currentNum; u++) {
-                        if (dispHand.get(u).getValue() == dispHand.get(u).getValue()+1) {
+                        if (dispHand.get(u).getValue() == dispHand.get(u+1).getValue()) {
+                            notCount.add(dispHand.get(u));
+                            notCount.add(dispHand.get(u+1));
                             System.out.println("GOT HERE X3");
                             // just update quick to later add to the Array
                             quick++;
@@ -293,9 +319,15 @@ public class driver {
                 // change this to check for a straight 
                 int quick = 3;
                 System.out.println("GOT HERE");
-                if (dispHand.get(i).getColor().equals(frontCard.getColor())) {
+                if (dispHand.get(i).getColor().equals(frontCard.getColor()) && dispHand.get(i).getValue() == frontCard.getValue()) {
+                    notCount.add(backCard);
+                    notCount.add(frontCard);
+                    notCount.add(dispHand.get(i));
+                    
                     for (int g = i+3; g < dispHand.size(); g++) {
                         if ((dispHand.get(g).getColor().equals(dispHand.get(g+1).getColor()) && (dispHand.get(g).getValue() == dispHand.get(g+1).getValue()))) {
+                            notCount.add(dispHand.get(g));
+                            notCount.add(dispHand.get(g+1));
                             quick++;
                         }
                         else {
@@ -332,31 +364,37 @@ public class driver {
         }
     }
 
-
+    public static ArrayList<cards> notCount = new ArrayList<>();
+    // need to add up the points
+    public static int addPoints() {
+        int total = 0;
+        for (int i = 0; i < notCount.size(); i++) {
+            playerHand.remove(notCount.get(i));
+        }
+        for (int i = 0; i < playerHand.size(); i++) {
+            total += playerHand.get(i).getValue();
+        }
+        return total;
+    }
     
     // computer player here
     public static void computerDriver() {
         System.out.println("Computers turn");
         checkHandCOM();
-        if (totalCOM < currentNum-2) {
-            drawCard("Computer");
-        }
+        drawCard("Computer"); 
         if (comHand.size() > currentNum) {
             discardPile("com", 1);
         }
+
     }
     public static ArrayList<cards> dispHandCOM = new ArrayList<>();
     public static void makeDispHandCOM(String player) {
         dispHand.clear();
-        
-        int pVal; 
-        String pString;
-        int index;
         cards cardFront = new cards("blank", -1);
         cards cardBack = new cards("blank", -1);
         cards currentCard = new cards("blank", -1);
         
- 
+
         cardFront = comHand.get(1);
         cardBack = comHand.get(0);
         if (cardFront.getValue() > cardBack.getValue()) {
@@ -425,7 +463,7 @@ public class driver {
         System.out.println("Display hand: " + dispHandCOM);
     }
     
-    public static int totalCOM;
+    public static int totalCOM = 0;
     public static void checkHandCOM() {
         // check for 3 of a kind or more and check for straights
         Scanner scanner = new Scanner(System.in); 
